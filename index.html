@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏨 Hotel Concierge - Your Personal Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 500px;
+            min-height: 400px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            background: #e3f2fd;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot {
+            background: #f5f5f5;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user::before {
+            content: "👤 ";
+            font-weight: bold;
+        }
+
+        .message.bot::before {
+            content: "🏨 ";
+            font-weight: bold;
+        }
+
+        .timestamp {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #ddd;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .guest-name-input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            width: 150px;
+            font-size: 14px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .message-input:focus {
+            border-color: #4CAF50;
+        }
+
+        .send-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .panel h3 {
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #9C27B0, #7B1FA2);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+
+        .file-upload {
+            margin-top: 15px;
+        }
+
+        .file-input {
+            margin-bottom: 10px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+
+        .error {
+            color: #f44336;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            color: #4CAF50;
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .guest-name-input {
+                width: 100%;
+            }
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 15px;
+            margin: 10px 0;
+            max-width: 80%;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏨 Hotel Concierge</h1>
+            <p>Your Personal AI Assistant for an Exceptional Stay</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Chat Interface -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2>💬 Chat with Our Concierge</h2>
+                    <p>Ask anything about your stay, make bookings, or get local recommendations!</p>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div>
+                            Hey there! Great to see you. I'm your personal concierge, and I'm here to make your stay absolutely amazing. How can I help you today?
+                        </div>
+                        <div class="timestamp" id="welcomeTime"></div>
+                    </div>
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    🏨 <span class="typing-dots"><span></span><span></span><span></span></span> Concierge is typing...
+                </div>
+
+                <div class="chat-input">
+                    <div class="input-group">
+                        <input type="text" 
+                               class="guest-name-input" 
+                               id="guestName" 
+                               placeholder="Your name" 
+                               value="Valued Guest">
+                        <input type="text" 
+                               class="message-input" 
+                               id="messageInput" 
+                               placeholder="Type your message here..." 
+                               maxlength="500">
+                        <button class="send-btn" id="sendBtn">Send 📤</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Quick Actions -->
+                <div class="panel">
+                    <h3>⚡ Quick Actions</h3>
+                    <button class="btn" onclick="sendQuickMessage('Show me the restaurant menu')">🍽️ Restaurant Menu</button>
+                    <button class="btn" onclick="sendQuickMessage('Book a spa appointment')">💆 Book Spa</button>
+                    <button class="btn" onclick="sendQuickMessage('I need room service')">🛏️ Room Service</button>
+                    <button class="btn" onclick="sendQuickMessage('What activities are nearby?')">🎯 Local Activities</button>
+                    <button class="btn" onclick="sendQuickMessage('Can you help me with checkout?')">🏃 Checkout</button>
+                    <button class="btn" onclick="sendQuickMessage('I need transportation')">🚗 Transportation</button>
+                </div>
+
+                <!-- Recent Activity (Limited) -->
+                <div class="panel">
+                    <h3>📋 My Recent Activity</h3>
+                    <button class="btn btn-secondary" onclick="loadMyBookings()">My Bookings</button>
+                    <button class="btn btn-secondary" onclick="loadMyTasks()">My Requests</button>
+                    
+                    <div id="activityContent"></div>
+                </div>
+
+                <!-- Hotel Services -->
+                <div class="panel">
+                    <h3>🏨 Hotel Services</h3>
+                    <div style="font-size: 14px; line-height: 1.6;">
+                        <p><strong>Restaurant:</strong> 6:00 AM - 11:00 PM</p>
+                        <p><strong>Spa:</strong> 9:00 AM - 9:00 PM</p>
+                        <p><strong>Room Service:</strong> 24/7</p>
+                        <p><strong>Concierge:</strong> 24/7</p>
+                        <p><strong>Checkout:</strong> 11:00 AM</p>
+                    </div>
+                    <button class="btn" onclick="sendQuickMessage('Tell me about hotel amenities')">🌟 All Amenities</button>
+                </div>
+
+                <!-- Admin Access -->
+                <div class="panel">
+                    <h3>🔐 Staff Access</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">
+                        Hotel staff and management panel
+                    </p>
+                    <button class="btn btn-secondary" onclick="window.open('/admin', '_blank')">👨‍💼 Admin Panel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const welcomeTime = document.getElementById('welcomeTime');
+            welcomeTime.textContent = new Date().toLocaleTimeString();
+            
+            updateLastUpdate();
+            setInterval(updateLastUpdate, 30000); // Update every 30 seconds
+            
+            // Add Enter key listener
+            const messageInput = document.getElementById('messageInput');
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        });
+
+        function updateLastUpdate() {
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const guestName = document.getElementById('guestName').value || 'Valued Guest';
+            const message = messageInput.value.trim();
+            
+            if (!message) return;
+            
+            // Disable input and show loading
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            messageInput.disabled = true;
+            
+            // Add user message to chat
+            addMessageToChat(message, 'user', guestName);
+            messageInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator(true);
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        guest_name: guestName
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Add bot response to chat
+                setTimeout(() => {
+                    showTypingIndicator(false);
+                    addMessageToChat(data.response, 'bot');
+                }, 1000); // Simulate thinking time
+                
+            } catch (error) {
+                showTypingIndicator(false);
+                addMessageToChat(`Sorry, I encountered an error: ${error.message}. Please try again.`, 'bot', 'System');
+            } finally {
+                // Re-enable input
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send 📤';
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        }
+        
+        function showTypingIndicator(show) {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = show ? 'block' : 'none';
+            
+            if (show) {
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        function addMessageToChat(message, type, senderName = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const displayName = senderName || (type === 'user' ? 'You' : 'Concierge');
+            
+            messageDiv.innerHTML = `
+                <div>${message}</div>
+                <div class="timestamp">${displayName} • ${timestamp}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendQuickMessage(message) {
+            const messageInput = document.getElementById('messageInput');
+            messageInput.value = message;
+            sendMessage();
+        }
+
+        async function loadMyBookings() {
+            try {
+                const response = await fetch('/booking-history');
+                const data = await response.json();
+                
+                const activityContent = document.getElementById('activityContent');
+                
+                if (data.bookings && data.bookings.length > 0) {
+                    activityContent.innerHTML = '<h4>My Recent Bookings:</h4>' + 
+                        data.bookings.map(booking => 
+                            `<div class="history-item">
+                                <strong>${booking.service_type}</strong><br>
+                                Status: ${booking.status}
+                                <br><small>${booking.booking_date}</small>
+                            </div>`
+                        ).join('');
+                } else {
+                    activityContent.innerHTML = '<div class="history-item">No recent bookings found</div>';
+                }
+            } catch (error) {
+                showError('Failed to load your bookings');
+            }
+        }
+
+        async function loadMyTasks() {
+            try {
+                const response = await fetch('/task-history');
+                const data = await response.json();
+                
+                const activityContent = document.getElementById('activityContent');
+                
+                if (data.tasks && data.tasks.length > 0) {
+                    activityContent.innerHTML = '<h4>My Recent Requests:</h4>' + 
+                        data.tasks.map(task => 
+                            `<div class="history-item">
+                                <strong>${task.priority.toUpperCase()} Priority</strong><br>
+                                Status: ${task.status}
+                                <br><small>${task.created_date}</small>
+                            </div>`
+                        ).join('');
+                } else {
+                    activityContent.innerHTML = '<div class="history-item">No recent requests found</div>';
+                }
+            } catch (error) {
+                showError('Failed to load your requests');
+            }
+        }
+
+        function showError(message) {
+            const activityContent = document.getElementById('activityContent');
+            activityContent.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function showSuccess(message) {
+            const activityContent = document.getElementById('activityContent');
+            activityContent.innerHTML = `<div class="success">${message}</div>`;
+        }
+
+        // Auto-focus message input
+        document.getElementById('messageInput').focus();
+    </script>
+</body>
+</html>

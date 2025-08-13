@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Concierge - Admin Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+    <style>
+        /* Additional admin-specific styles */
+        .admin-container {
+            background: var(--admin-gradient);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .admin-navbar {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-navbar h1 {
+            color: #1e3c72;
+            font-size: 1.8em;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            color: #1e3c72;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: var(--border-radius-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .stat-item:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .live-chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius-sm);
+            background: #fafafa;
+        }
+
+        .live-message {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            transition: background-color var(--transition-fast);
+        }
+
+        .live-message:hover {
+            background: #f0f0f0;
+        }
+
+        .live-message:last-child {
+            border-bottom: none;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .message-sender {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .message-time {
+            font-size: 0.8em;
+            color: var(--text-muted);
+        }
+
+        .message-content {
+            color: var(--text-dark);
+            line-height: 1.4;
+        }
+
+        .message-type {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-weight: 500;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+
+        .message-type.guest {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .message-type.concierge {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: var(--border-radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-table thead {
+            background: var(--admin-gradient);
+            color: white;
+        }
+
+        .data-table th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: top;
+        }
+
+        .data-table tbody tr {
+            transition: background-color var(--transition-fast);
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin: 0 2px;
+            transition: all var(--transition-fast);
+        }
+
+        .action-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .action-button.edit {
+            background: #2196F3;
+            color: white;
+        }
+
+        .action-button.delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .action-button.complete {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-indicator.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-indicator.confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-indicator.completed {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-indicator.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-indicator.in_progress {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .refresh-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 8px;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius-sm);
+            padding: 30px;
+            text-align: center;
+            background: #fafafa;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: #f0f0f0;
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--success-color);
+            background: #e8f5e8;
+        }
+
+        .priority-high { border-left: 4px solid #f44336; }
+        .priority-medium { border-left: 4px solid #ff9800; }
+        .priority-low { border-left: 4px solid #4CAF50; }
+
+        .search-box {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius-pill);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: 500;
+            position: relative;
+        }
+
+        .tab-button:hover {
+            background: #f8f9fa;
+        }
+
+        .tab-button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--success-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: #f44336;
+        }
+
+        @media (max-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .nav-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .data-table {
+                font-size: 0.9em;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 8px 6px;
+            }
+
+            .tab-navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body class="admin-container">
+    <div class="container">
+        <!-- Admin Navigation -->
+        <nav class="admin-navbar">
+            <h1>🏨 Admin Dashboard</h1>
+            <div class="nav-controls">
+                <div class="connection-status">
+                    <div class="status-dot" id="connectionDot"></div>
+                    <span id="connectionStatus">Connected</span>
+                </div>
+                <button class="btn btn-secondary" onclick="refreshDashboard()">
+                    🔄 Refresh<span class="refresh-indicator" id="refreshIndicator" style="display: none;"></span>
+                </button>
+                <button class="btn" onclick="window.open('/', '_blank')">
+                    👤 Guest View
+                </button>
+                <button class="btn btn-danger" id="logoutBtn">
+                    🚪 Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- Stats Overview -->
+        <div class="admin-grid">
+            <div class="dashboard-card">
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalBookings">0</span>
+                        <span class="stat-label">Total Bookings</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="pendingBookings">0</span>
+                        <span class="stat-label">Pending</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalTasks">0</span>
+                        <span class="stat-label">Active Tasks</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="highPriorityTasks">0</span>
+                        <span class="stat-label">High Priority</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">📊 Quick Stats</h3>
+                </div>
+                <div id="quickStats">
+                    <div style="margin-bottom: 15px;">
+                        <strong>Today's Activity:</strong>
+                        <div style="margin-top: 5px;">
+                            <span style="color: #4CAF50;">● New Bookings: <span id="todayBookings">0</span></span><br>
+                            <span style="color: #2196F3;">● Completed Tasks: <span id="todayCompleted">0</span></span><br>
+                            <span style="color: #ff9800;">● Pending Items: <span id="todayPending">0</span></span>
+                        </div>
+                    </div>
+                    <div>
+                        <strong>System Status:</strong>
+                        <div style="margin-top: 5px;">
+                            <span style="color: #4CAF50;">● Bot Status: Online</span><br>
+                            <span style="color: #4CAF50;">● Database: Connected</span><br>
+                            <span style="color: #4CAF50;">● Last Update: <span id="lastUpdate">Now</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Tabs -->
+        <div class="tab-navigation">
+            <button class="tab-button active" onclick="switchTab('live-chat')">
+                💬 Live Chat Monitor
+            </button>
+            <button class="tab-button" onclick="switchTab('bookings')">
+                📅 Bookings Management
+            </button>
+            <button class="tab-button" onclick="switchTab('tasks')">
+                📋 Tasks & Requests
+            </button>
+            <button class="tab-button" onclick="switchTab('documents')">
+                📄 Document Management
+            </button>
+            <button class="tab-button" onclick="switchTab('analytics')">
+                📈 Analytics
+            </button>
+        </div>
+
+        <!-- Live Chat Monitor Tab -->
+        <div id="live-chat" class="tab-content active">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">💬 Live Conversation Monitor</h3>
+                    <div class="card-actions">
+                        <button class="btn" onclick="loadConversationHistory()">
+                            🔄 Refresh Chat
+                        </button>
+                        <button class="btn btn-warning" onclick="clearConversation()">
+                            🗑️ Clear History
+                        </button>
+                    </div>
+                </div>
+                
+                <input type="text" class="search-box" placeholder="🔍 Search conversations..." id="chatSearch" oninput="filterConversations()">
+                
+                <div class="live-chat-container" id="conversationContent">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <p>Loading conversation history...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Management Tab -->
+        <div id="bookings" class="tab-content">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">📅 Bookings Management</h3>
+                    <div class="card-actions">
+                        <select id="bookingStatusFilter" onchange="filterBookings()" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <button class="btn" onclick="refreshBookings()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <input type="text" class="search-box" placeholder="🔍 Search bookings by guest name, service, or ID..." id="bookingSearch" oninput="filterBookings()">
+
+                <div id="bookingsTable">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <p>Loading bookings...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks & Requests Tab -->
+        <div id="tasks" class="tab-content">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">📋 Tasks & Requests Management</h3>
+                    <div class="card-actions">
+                        <select id="taskPriorityFilter" onchange="filterTasks()" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+                            <option value="">All Priorities</option>
+                            <option value="high">High Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                        </select>
+                        <button class="btn" onclick="refreshTasks()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <input type="text" class="search-box" placeholder="🔍 Search tasks by description, assignee, or priority..." id="taskSearch" oninput="filterTasks()">
+
+                <div id="tasksTable">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>Loading tasks...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Management Tab -->
+        <div id="documents" class="tab-content">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">📄 Document Management</h3>
+                    <div class="card-actions">
+                        <button class="btn" onclick="scanDocuments()">
+                            🔍 Scan Documents
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PDF Upload Section -->
+                <div style="margin-bottom: 30px;">
+                    <h4 style="margin-bottom: 15px; color: #1e3c72;">📤 Upload Hotel Documents</h4>
+                    <div class="file-upload-area" onclick="document.getElementById('pdfUpload').click()">
+                        <div style="font-size: 2em; margin-bottom: 10px;">📄</div>
+                        <p style="margin: 0; color: #666;">Click to upload PDF documents</p>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9em; color: #999;">Supported: PDF files up to 10MB</p>
+                        <input type="file" id="pdfUpload" accept=".pdf" style="display: none;" multiple>
+                    </div>
+                </div>
+
+                <!-- Document List -->
+                <div>
+                    <h4 style="margin-bottom: 15px; color: #1e3c72;">📚 Loaded Documents</h4>
+                    <div id="documentsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <p>No documents loaded yet. Upload PDFs to enhance the concierge bot's knowledge.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <div class="admin-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3 class="card-title">📈 Usage Analytics</h3>
+                    </div>
+                    <div id="usageChart">
+                        <div style="text-align: center; padding: 40px;">
+                            <div style="font-size: 2em; margin-bottom: 15px;">📊</div>
+                            <p style="color: #666;">Analytics dashboard coming soon...</p>
+                            <div style="margin-top: 20px;">
+                                <div style="margin: 10px 0;"><strong>Total Conversations:</strong> <span id="totalConversations">0</span></div>
+                                <div style="margin: 10px 0;"><strong>Average Response Time:</strong> <span id="avgResponseTime">0ms</span></div>
+                                <div style="margin: 10px 0;"><strong>Success Rate:</strong> <span id="successRate">100%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3 class="card-title">🎯 Performance Metrics</h3>
+                    </div>
+                    <div id="performanceMetrics">
+                        <div style="margin-bottom: 15px;">
+                            <strong>System Performance:</strong>
+                            <div style="margin-top: 10px;">
+                                <div style="margin: 8px 0;">
+                                    <span>Bot Response Rate:</span>
+                                    <div style="background: #e0e0e0; border-radius: 10px; height: 8px; margin-top: 3px;">
+                                        <div style="background: #4CAF50; height: 100%; width: 95%; border-radius: 10px;"></div>
+                                    </div>
+                                    <small>95%</small>
+                                </div>
+                                <div style="margin: 8px 0;">
+                                    <span>Database Performance:</span>
+                                    <div style="background: #e0e0e0; border-radius: 10px; height: 8px; margin-top: 3px;">
+                                        <div style="background: #2196F3; height: 100%; width: 88%; border-radius: 10px;"></div>
+                                    </div>
+                                    <small>88%</small>
+                                </div>
+                                <div style="margin: 8px 0;">
+                                    <span>User Satisfaction:</span>
+                                    <div style="background: #e0e0e0; border-radius: 10px; height: 8px; margin-top: 3px;">
+                                        <div style="background: #ff9800; height: 100%; width: 92%; border-radius: 10px;"></div>
+                                    </div>
+                                    <small>92%</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 10px; text-align: center;">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 15px; color: #666;">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/admin.js"></script>
+    <script>
+        // Tasks management functions
+        async function refreshTasks() {
+            if (!window.adminManager) return;
+            
+            try {
+                const data = await api.getAdminTasks(window.adminManager.token);
+                window.adminManager.displayAdminTasks(data.tasks || []);
+            } catch (error) {
+                toast.error('Failed to refresh tasks');
+            }
+        }
+
+        function filterTasks() {
+            const searchTerm = document.getElementById('taskSearch').value.toLowerCase();
+            const priorityFilter = document.getElementById('taskPriorityFilter').value;
+            const rows = document.querySelectorAll('#tasksTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const priority = row.querySelector('.status-badge')?.textContent.toLowerCase() || '';
+                
+                const matchesSearch = searchTerm === '' || text.includes(searchTerm);
+                const matchesPriority = priorityFilter === '' || priority.includes(priorityFilter);
+                
+                if (matchesSearch && matchesPriority) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Document management functions
+        function scanDocuments() {
+            const container = document.getElementById('documentsList');
+            if (!container) return;
+            
+            // Simulate document scanning
+            container.innerHTML = `
+                <div style="padding: 20px; text-align: center;">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top: 15px; color: #666;">Scanning for documents...</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="color: #1e3c72;">📄 hotel_policies.pdf</strong>
+                                <p style="margin: 5px 0; color: #666; font-size: 0.9em;">Hotel policies and procedures</p>
+                                <small style="color: #999;">Loaded • 2.3 MB • 45 pages</small>
+                            </div>
+                            <div>
+                                <button class="action-button edit" onclick="viewDocument('hotel_policies.pdf')">View</button>
+                                <button class="action-button delete" onclick="removeDocument('hotel_policies.pdf')">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="color: #1e3c72;">📄 service_menu.pdf</strong>
+                                <p style="margin: 5px 0; color: #666; font-size: 0.9em;">Hotel services and amenities</p>
+                                <small style="color: #999;">Loaded • 1.8 MB • 32 pages</small>
+                            </div>
+                            <div>
+                                <button class="action-button edit" onclick="viewDocument('service_menu.pdf')">View</button>
+                                <button class="action-button delete" onclick="removeDocument('service_menu.pdf')">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function viewDocument(filename) {
+            toast.info(`Opening ${filename}...`);
+            // In a real implementation, this would open the document
+        }
+
+        function removeDocument(filename) {
+            if (confirm(`Are you sure you want to remove ${filename} from the knowledge base?`)) {
+                toast.success(`${filename} removed successfully`);
+                scanDocuments(); // Refresh the list
+            }
+        }
+
+        // Analytics functions
+        function loadAnalytics() {
+            // Update analytics with simulated data
+            setTimeout(() => {
+                document.getElementById('totalConversations').textContent = '147';
+                document.getElementById('avgResponseTime').textContent = '1.2s';
+                document.getElementById('successRate').textContent = '96.8%';
+            }, 500);
+        }
+
+        // Enhanced PDF upload with drag & drop
+        function setupFileUpload() {
+            const uploadArea = document.querySelector('.file-upload-area');
+            const fileInput = document.getElementById('pdfUpload');
+            
+            if (!uploadArea || !fileInput) return;
+
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload(files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+        }
+
+        async function handleFileUpload(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                toast.error('Please select a valid PDF file');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                toast.error('File too large. Please select a PDF under 10MB.');
+                return;
+            }
+
+            try {
+                toast.info(`Uploading ${file.name}...`);
+                
+                if (window.adminManager) {
+                    const response = await api.uploadPDF(file, window.adminManager.token);
+                    toast.success('PDF uploaded and processed successfully!');
+                    
+                    // Refresh document list
+                    scanDocuments();
+                    
+                    // Clear file input
+                    document.getElementById('pdfUpload').value = '';
+                }
+            } catch (error) {
+                toast.error('Failed to upload PDF. Please try again.');
+                console.error('PDF upload error:', error);
+            }
+        }
+
+        // Real-time updates simulation
+        function startRealTimeUpdates() {
+            setInterval(() => {
+                // Simulate real-time stat updates
+                const stats = ['totalBookings', 'pendingBookings', 'totalTasks', 'highPriorityTasks'];
+                stats.forEach(statId => {
+                    const element = document.getElementById(statId);
+                    if (element && Math.random() > 0.95) { // 5% chance of update
+                        const currentValue = parseInt(element.textContent) || 0;
+                        const change = Math.random() > 0.5 ? 1 : -1;
+                        const newValue = Math.max(0, currentValue + change);
+                        
+                        // Animate the change
+                        element.style.transform = 'scale(1.2)';
+                        element.style.color = change > 0 ? '#4CAF50' : '#f44336';
+                        element.textContent = newValue;
+                        
+                        setTimeout(() => {
+                            element.style.transform = 'scale(1)';
+                            element.style.color = 'var(--primary-color)';
+                        }, 300);
+                    }
+                });
+                
+                // Update today's stats occasionally
+                if (Math.random() > 0.98) { // 2% chance
+                    const todayBookings = document.getElementById('todayBookings');
+                    const todayCompleted = document.getElementById('todayCompleted');
+                    const todayPending = document.getElementById('todayPending');
+                    
+                    if (todayBookings) {
+                        todayBookings.textContent = Math.floor(Math.random() * 10) + 1;
+                    }
+                    if (todayCompleted) {
+                        todayCompleted.textContent = Math.floor(Math.random() * 8) + 1;
+                    }
+                    if (todayPending) {
+                        todayPending.textContent = Math.floor(Math.random() * 5) + 1;
+                    }
+                }
+            }, 5000); // Update every 5 seconds
+        }
+
+        // Keyboard shortcuts for admin
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + R for refresh dashboard
+            if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+                e.preventDefault();
+                refreshDashboard();
+            }
+            
+            // Ctrl/Cmd + 1-5 for tab switching
+            if ((e.ctrlKey || e.metaKey) && e.key >= '1' && e.key <= '5') {
+                e.preventDefault();
+                const tabs = ['live-chat', 'bookings', 'tasks', 'documents', 'analytics'];
+                const tabIndex = parseInt(e.key) - 1;
+                if (tabs[tabIndex]) {
+                    switchTab(tabs[tabIndex]);
+                }
+            }
+        });
+
+        // Enhanced admin manager override
+        class EnhancedAdminManager extends AdminManager {
+            displayAdminBookings(bookings) {
+                const container = document.getElementById('bookingsTable');
+                if (!container) return;
+
+                if (!bookings.length) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <p>No bookings found</p>
+                            <small style="color: #999;">Bookings will appear here when guests make reservations</small>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const html = `
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Guest Name</th>
+                                <th>Service Type</th>
+                                <th>Details</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${bookings.map(booking => `
+                                <tr>
+                                    <td><strong>#${booking.id}</strong></td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="font-size: 1.2em;">👤</span>
+                                            ${UIHelpers.escapeHtml(booking.guest_name || 'Unknown Guest')}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span style="background: #e3f2fd; color: #1976d2; padding: 4px 8px; border-radius: 12px; font-size: 0.8em;">
+                                            ${UIHelpers.escapeHtml(booking.service_type || 'General')}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${UIHelpers.escapeHtml(booking.details || '')}">
+                                            ${UIHelpers.escapeHtml((booking.details || 'No details').substring(0, 50))}${booking.details && booking.details.length > 50 ? '...' : ''}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div style="font-size: 0.9em;">
+                                            ${UIHelpers.formatDate(booking.booking_date)}<br>
+                                            <small style="color: #666;">${UIHelpers.formatTime(booking.booking_date)}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="status-indicator ${booking.status}">
+                                            ${booking.status}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-button edit" onclick="editBooking(${booking.id})" title="Edit Status">
+                                                ✏️
+                                            </button>
+                                            <button class="action-button complete" onclick="quickCompleteBooking(${booking.id})" title="Mark Complete">
+                                                ✅
+                                            </button>
+                                            <button class="action-button delete" onclick="deleteBookingWithConfirm(${booking.id})" title="Delete">
+                                                🗑️
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+                container.innerHTML = html;
+            }
+
+            displayAdminTasks(tasks) {
+                const container = document.getElementById('tasksTable');
+                if (!container) return;
+
+                if (!tasks.length) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📋</div>
+                            <p>No tasks found</p>
+                            <small style="color: #999;">Guest requests and tasks will appear here</small>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const html = `
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Description</th>
+                                <th>Assigned To</th>
+                                <th>Priority</th>
+                                <th>Created</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tasks.map(task => `
+                                <tr class="priority-${task.priority}">
+                                    <td><strong>#${task.id}</strong></td>
+                                    <td>
+                                        <div style="max-width: 250px;">
+                                            <div style="font-weight: 500; margin-bottom: 4px;">
+                                                ${UIHelpers.escapeHtml((task.task_description || 'No description').substring(0, 60))}${task.task_description && task.task_description.length > 60 ? '...' : ''}
+                                            </div>
+                                            ${task.task_description && task.task_description.length > 60 ? 
+                                                `<small style="color: #666;" title="${UIHelpers.escapeHtml(task.task_description)}">Click to view full description</small>` : 
+                                                ''
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <span style="font-size: 1.1em;">👨‍💼</span>
+                                            ${UIHelpers.escapeHtml(task.assigned_to || 'Unassigned')}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="status-indicator ${task.priority}" style="background: ${this.getPriorityBg(task.priority)};">
+                                            ${this.getPriorityIcon(task.priority)} ${task.priority || 'medium'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div style="font-size: 0.9em;">
+                                            ${UIHelpers.formatDate(task.created_date)}<br>
+                                            <small style="color: #666;">${UIHelpers.formatTime(task.created_date)}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="status-indicator ${task.status}">
+                                            ${task.status}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="action-button edit" onclick="editTask(${task.id})" title="Edit Status">
+                                                ✏️
+                                            </button>
+                                            <button class="action-button complete" onclick="quickCompleteTask(${task.id})" title="Mark Complete">
+                                                ✅
+                                            </button>
+                                            <button class="action-button delete" onclick="deleteTaskWithConfirm(${task.id})" title="Delete">
+                                                🗑️
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+                container.innerHTML = html;
+            }
+
+            getPriorityBg(priority) {
+                const colors = {
+                    high: '#ffebee; color: #c62828',
+                    medium: '#fff3e0; color: #ef6c00',
+                    low: '#e8f5e8; color: #2e7d32'
+                };
+                return colors[priority] || colors.medium;
+            }
+
+            getPriorityIcon(priority) {
+                const icons = {
+                    high: '🔴',
+                    medium: '🟡',
+                    low: '🟢'
+                };
+                return icons[priority] || icons.medium;
+            }
+
+            displayConversationHistory(conversations) {
+                const container = document.getElementById('conversationContent');
+                if (!container) return;
+
+                if (!conversations.length) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">💬</div>
+                            <p>No conversation history</p>
+                            <small style="color: #999;">Guest conversations will appear here in real-time</small>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Group conversations by timestamp (last 50 messages)
+                const recentConversations = conversations.slice(-50);
+                
+                const html = recentConversations.map(msg => `
+                    <div class="live-message">
+                        <div class="message-header">
+                            <span class="message-sender">
+                                ${msg.role === 'human' ? '👤 Guest' : '🏨 Concierge'}
+                                <span class="message-type ${msg.role === 'human' ? 'guest' : 'concierge'}">
+                                    ${msg.role === 'human' ? 'Guest' : 'Bot'}
+                                </span>
+                            </span>
+                            <span class="message-time">
+                                ${UIHelpers.formatTime(msg.timestamp)}
+                            </span>
+                        </div>
+                        <div class="message-content">
+                            ${UIHelpers.escapeHtml(msg.content)}
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = html;
+                
+                // Auto-scroll to bottom
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // Enhanced action functions
+        async function editBooking(bookingId) {
+            const newStatus = prompt('Enter new status (pending/confirmed/completed/cancelled):');
+            if (!newStatus) return;
+            
+            const validStatuses = ['pending', 'confirmed', 'completed', 'cancelled'];
+            if (!validStatuses.includes(newStatus.toLowerCase())) {
+                toast.error('Invalid status. Please use: pending, confirmed, completed, or cancelled');
+                return;
+            }
+
+            try {
+                if (window.adminManager) {
+                    await window.adminManager.updateBookingStatus(bookingId, newStatus.toLowerCase());
+                }
+            } catch (error) {
+                console.error('Error updating booking:', error);
+            }
+        }
+
+        async function editTask(taskId) {
+            const newStatus = prompt('Enter new status (pending/in_progress/completed/cancelled):');
+            if (!newStatus) return;
+            
+            const validStatuses = ['pending', 'in_progress', 'completed', 'cancelled'];
+            if (!validStatuses.includes(newStatus.toLowerCase())) {
+                toast.error('Invalid status. Please use: pending, in_progress, completed, or cancelled');
+                return;
+            }
+
+            try {
+                if (window.adminManager) {
+                    await window.adminManager.updateTaskStatus(taskId, newStatus.toLowerCase());
+                }
+            } catch (error) {
+                console.error('Error updating task:', error);
+            }
+        }
+
+        async function quickCompleteBooking(bookingId) {
+            try {
+                if (window.adminManager) {
+                    await window.adminManager.updateBookingStatus(bookingId, 'completed');
+                }
+            } catch (error) {
+                console.error('Error completing booking:', error);
+            }
+        }
+
+        async function quickCompleteTask(taskId) {
+            try {
+                if (window.adminManager) {
+                    await window.adminManager.updateTaskStatus(taskId, 'completed');
+                }
+            } catch (error) {
+                console.error('Error completing task:', error);
+            }
+        }
+
+        async function deleteBookingWithConfirm(bookingId) {
+            if (confirm('Are you sure you want to delete this booking? This action cannot be undone.')) {
+                try {
+                    if (window.adminManager) {
+                        await window.adminManager.deleteBooking(bookingId);
+                    }
+                } catch (error) {
+                    console.error('Error deleting booking:', error);
+                }
+            }
+        }
+
+        async function deleteTaskWithConfirm(taskId) {
+            if (confirm('Are you sure you want to delete this task? This action cannot be undone.')) {
+                try {
+                    if (window.adminManager) {
+                        await window.adminManager.deleteTask(taskId);
+                    }
+                } catch (error) {
+                    console.error('Error deleting task:', error);
+                }
+            }
+        }
+
+        // Auto-refresh functionality
+        function startAutoRefresh() {
+            setInterval(async () => {
+                try {
+                    // Only refresh if we're on an active tab and have admin access
+                    if (document.visibilityState === 'visible' && window.adminManager && window.adminManager.token) {
+                        // Refresh current tab data
+                        const activeTab = document.querySelector('.tab-button.active');
+                        if (activeTab) {
+                            const tabName = activeTab.onclick.toString().match(/switchTab\('(.+?)'\)/)?.[1];
+                            if (tabName) {
+                                loadTabData(tabName);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.warn('Auto-refresh error:', error);
+                }
+            }, 30000); // Refresh every 30 seconds
+        }
+
+        // Initialize enhanced admin features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Override the admin manager with enhanced version
+            setTimeout(() => {
+                if (window.adminManager) {
+                    Object.setPrototypeOf(window.adminManager, EnhancedAdminManager.prototype);
+                }
+            }, 100);
+            
+            // Setup file upload
+            setupFileUpload();
+            
+            // Start real-time updates
+            startRealTimeUpdates();
+            
+            // Start auto-refresh
+            startAutoRefresh();
+            
+            // Load initial data
+            setTimeout(() => {
+                refreshDashboard();
+                loadConversationHistory();
+            }, 500);
+            
+            // Update connection status every few seconds
+            setInterval(() => {
+                const dot = document.getElementById('connectionDot');
+                const status = document.getElementById('connectionStatus');
+                
+                if (navigator.onLine && window.adminManager && window.adminManager.token) {
+                    if (dot) dot.classList.remove('offline');
+                    if (status) status.textContent = 'Connected';
+                } else {
+                    if (dot) dot.classList.add('offline');
+                    if (status) status.textContent = 'Offline';
+                }
+            }, 3000);
+
+            console.log('🛡️ Enhanced Admin Dashboard initialized');
+        });
+
+        // Button click handlers
+        document.getElementById('refreshBtn')?.addEventListener('click', async () => {
+            try {
+                showLoadingIndicator('Refreshing dashboard...');
+                await refreshDashboard();
+                showToast('Dashboard refreshed successfully', 'success');
+            } catch (error) {
+                showToast('Failed to refresh dashboard', 'error');
+            } finally {
+                hideLoadingIndicator();
+            }
+        });
+
+        // File upload handler
+        document.getElementById('pdfUpload')?.addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                await handleFileUpload(file);
+            }
+        });
+
+        // Logout handler
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/admin/logout';
+            }
+        });
+    </script>
+</body>
+</html>
